@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - FRONTEND_URL=http://localhost:3000
+      - JWT_SECRET=agrisense-secure-secret-key-2026
+    depends_on:
+      - mongodb
+    networks:
+      - agrisense-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    depends_on:
+      - backend
+    networks:
+      - agrisense-network
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=agrisense123
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - agrisense-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  agrisense-network:
+    driver: bridge
