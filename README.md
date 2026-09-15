@@ -295,3 +295,5 @@ This project supports:
 **Happy Farming! 🌾**
 
 Built with ❤️ for farmers worldwide.
+#   A g r i s e n s e - A i  
+ 
