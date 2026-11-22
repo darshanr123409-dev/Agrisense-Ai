@@ -1,0 +1,23 @@
+# Render Infrastructure as Code (Blueprint)
+# Deploy on Render: Dashboard -> Blueprints -> New Blueprint Instance
+version: "1"
+
+services:
+  # ========================================================
+  # UNIFIED FULL-STACK SERVICE (Recommended for Free Tier)
+  # Serves both React Frontend and Express Backend on 1 service
+  # ========================================================
+  - type: web
+    name: agrisense-ai
+    env: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
