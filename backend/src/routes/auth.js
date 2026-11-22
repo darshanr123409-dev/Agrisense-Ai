@@ -1,6 +1,13 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { generateToken, verifyToken, authMiddleware, users } = require('../middleware/auth');
+const {
+  generateToken,
+  verifyToken,
+  authMiddleware,
+  users,
+  loginHistory,
+  visitorStats
+} = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -17,8 +24,10 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: 'Name, email, and password are required' });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
     // Check if user exists
-    if (users.has(email)) {
+    if (users.has(normalizedEmail)) {
       return res.status(409).json({ error: 'User already exists' });
     }
 
@@ -26,19 +35,37 @@ router.post('/signup', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create user
-    const userId = Date.now().toString();
-    users.set(email, {
+    const userId = 'usr-' + Date.now();
+    const newUser = {
       id: userId,
       name,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
-      phone,
-      farmName,
+      phone: phone || '',
+      farmName: farmName || 'Independent Farmer Plot',
+      role: 'farmer',
       createdAt: new Date(),
+      lastLoginAt: new Date(),
+      loginCount: 1,
+      isOnline: true,
       analysisHistory: []
+    };
+
+    users.set(normalizedEmail, newUser);
+
+    // Record login history
+    loginHistory.unshift({
+      userId,
+      name,
+      email: normalizedEmail,
+      farmName: newUser.farmName,
+      role: 'farmer',
+      loginTime: new Date(),
+      ip: req.ip || req.headers['x-forwarded-for'] || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Browser'
     });
 
-    const token = generateToken(userId);
+    const token = generateToken(userId, 'farmer');
 
     res.status(201).json({
       message: 'User registered successfully',
@@ -46,8 +73,10 @@ router.post('/signup', async (req, res) => {
       user: {
         id: userId,
         name,
-        email,
-        farmName
+        email: normalizedEmail,
+        farmName: newUser.farmName,
+        phone: newUser.phone,
+        role: 'farmer'
       }
     });
   } catch (error) {
@@ -65,7 +94,9 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const user = users.get(email);
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = users.get(normalizedEmail);
+
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -75,7 +106,24 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const token = generateToken(user.id);
+    // Update login status
+    user.lastLoginAt = new Date();
+    user.loginCount = (user.loginCount || 0) + 1;
+    user.isOnline = true;
+
+    // Record in global login history
+    loginHistory.unshift({
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      farmName: user.farmName || '',
+      role: user.role || 'farmer',
+      loginTime: new Date(),
+      ip: req.ip || req.headers['x-forwarded-for'] || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Browser'
+    });
+
+    const token = generateToken(user.id, user.role || 'farmer');
 
     res.json({
       message: 'Login successful',
@@ -85,7 +133,8 @@ router.post('/login', async (req, res) => {
         name: user.name,
         email: user.email,
         farmName: user.farmName,
-        phone: user.phone
+        phone: user.phone,
+        role: user.role || 'farmer'
       }
     });
   } catch (error) {
@@ -96,7 +145,22 @@ router.post('/login', async (req, res) => {
 
 // Verify Token
 router.get('/verify', authMiddleware, (req, res) => {
-  res.json({ valid: true, userId: req.userId });
+  const user = Array.from(users.values()).find(u => u.id === req.userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  res.json({
+    valid: true,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      farmName: user.farmName,
+      phone: user.phone,
+      role: user.role || 'farmer'
+    }
+  });
 });
 
 // Forgot Password
@@ -108,25 +172,19 @@ router.post('/forgot-password', async (req, res) => {
       return res.status(400).json({ error: 'Email is required' });
     }
 
-    const user = users.get(email);
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = users.get(normalizedEmail);
     if (!user) {
-      // Don't reveal if email exists or not (security best practice)
       return res.json({ message: 'If this email exists, a reset link has been sent' });
     }
 
-    // Generate reset token (in production, use crypto and store in database)
     const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    
-    // Store token with expiration (15 minutes)
     resetTokens.set(resetToken, {
-      email,
+      email: normalizedEmail,
       expiresAt: Date.now() + 15 * 60 * 1000
     });
 
-    // In production, send email with reset link
-    // For now, just log it
-    console.log(`Password reset token for ${email}: ${resetToken}`);
-
+    console.log(`Password reset token for ${normalizedEmail}: ${resetToken}`);
     res.json({ message: 'If this email exists, a reset link has been sent' });
   } catch (error) {
     console.error('Forgot password error:', error);
@@ -148,7 +206,6 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ error: 'Invalid or expired reset token' });
     }
 
-    // Check if token expired
     if (resetData.expiresAt < Date.now()) {
       resetTokens.delete(token);
       return res.status(400).json({ error: 'Reset token has expired' });
@@ -159,11 +216,8 @@ router.post('/reset-password', async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Hash new password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     user.password = hashedPassword;
-
-    // Delete used token
     resetTokens.delete(token);
 
     res.json({ message: 'Password reset successfully' });

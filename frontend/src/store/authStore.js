@@ -1,12 +1,23 @@
 import { create } from 'zustand';
 
+const safeJsonParse = (key, fallback) => {
+  try {
+    const val = localStorage.getItem(key);
+    if (!val || val === 'undefined' || val === 'null') return fallback;
+    return JSON.parse(val);
+  } catch (e) {
+    console.warn(`[AgriSense] Failed to parse localStorage key "${key}", falling back:`, e);
+    return fallback;
+  }
+};
+
 export const useAuthStore = create((set, get) => ({
   token: localStorage.getItem('token') || null,
-  user: JSON.parse(localStorage.getItem('user') || 'null'),
+  user: safeJsonParse('user', null),
   isAuthenticated: !!localStorage.getItem('token') || localStorage.getItem('guestMode') === 'true',
   isGuest: localStorage.getItem('guestMode') === 'true',
   language: localStorage.getItem('language') || 'en',
-  cart: JSON.parse(localStorage.getItem('agrisense_cart') || '[]'),
+  cart: safeJsonParse('agrisense_cart', []),
   isCartOpen: false,
 
   setAuth: (token, user) => {

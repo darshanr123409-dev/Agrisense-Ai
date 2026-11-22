@@ -1,0 +1,357 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 980" width="100%" height="100%" style="background:#ffffff; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+  <defs>
+    <!-- Drop Shadow Filters -->
+    <filter id="shadow-soft" x="-8%" y="-8%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <filter id="shadow-proc" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#047857" flood-opacity="0.12"/>
+    </filter>
+
+    <!-- Markers for Directed Flow Arrows -->
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#475569"/>
+    </marker>
+
+    <!-- Linear Gradients -->
+    <linearGradient id="header-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="50%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+
+    <linearGradient id="entity-farmer" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+
+    <linearGradient id="entity-agro" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+
+    <linearGradient id="entity-admin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#faf5ff"/>
+      <stop offset="100%" stop-color="#f3e8ff"/>
+    </linearGradient>
+
+    <linearGradient id="process-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Document Header Banner -->
+  <rect x="30" y="20" width="1380" height="70" rx="12" fill="url(#header-grad)" filter="url(#shadow-soft)"/>
+  <text x="60" y="55" fill="#ffffff" font-size="22" font-weight="800" letter-spacing="0.5">3.1.2 DATA FLOW DIAGRAM (DFD LEVEL 1)</text>
+  <text x="60" y="75" fill="#a7f3d0" font-size="13" font-weight="500">AgriSense AI: Intelligent Crop Health Clinic, Multi-Disease Pathology &amp; Agronomy E-Commerce System</text>
+  <rect x="1190" y="38" width="190" height="34" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+  <text x="1285" y="60" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">IEEE / ISO STANDARD DFD</text>
+
+  <!-- ========================================================================= -->
+  <!-- 1. EXTERNAL ENTITIES (Rectangles with bold boundary and label)            -->
+  <!-- ========================================================================= -->
+
+  <!-- External Entity 1: FARMER (Top Left) -->
+  <g transform="translate(40, 130)" filter="url(#shadow-soft)">
+    <rect width="210" height="210" rx="10" fill="url(#entity-farmer)" stroke="#1d4ed8" stroke-width="2.5"/>
+    <rect x="0" y="0" width="210" height="42" rx="10" fill="#1d4ed8"/>
+    <text x="105" y="27" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">EXTERNAL ENTITY</text>
+    <circle cx="105" cy="80" r="24" fill="#3b82f6" opacity="0.15"/>
+    <text x="105" y="88" fill="#1d4ed8" font-size="24" text-anchor="middle">👨‍🌾</text>
+    <text x="105" y="122" fill="#0f172a" font-size="16" font-weight="800" text-anchor="middle">FARMER</text>
+    <text x="105" y="142" fill="#475569" font-size="11" text-anchor="middle">Smallholder &amp; Commercial</text>
+    <line x1="20" y1="155" x2="190" y2="155" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="105" y="174" fill="#1e40af" font-size="11" font-weight="600" text-anchor="middle">• Uploads Leaf Photos</text>
+    <text x="105" y="192" fill="#1e40af" font-size="11" font-weight="600" text-anchor="middle">• Purchases Prescribed Inputs</text>
+  </g>
+
+  <!-- External Entity 2: AGRONOMIST / PATHOLOGIST (Bottom Left) -->
+  <g transform="translate(40, 710)" filter="url(#shadow-soft)">
+    <rect width="210" height="190" rx="10" fill="url(#entity-agro)" stroke="#047857" stroke-width="2.5"/>
+    <rect x="0" y="0" width="210" height="42" rx="10" fill="#047857"/>
+    <text x="105" y="27" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">EXTERNAL ENTITY</text>
+    <circle cx="105" cy="78" r="24" fill="#10b981" opacity="0.15"/>
+    <text x="105" y="86" fill="#047857" font-size="24" text-anchor="middle">🔬</text>
+    <text x="105" y="120" fill="#0f172a" font-size="16" font-weight="800" text-anchor="middle">AGRONOMIST</text>
+    <text x="105" y="138" fill="#475569" font-size="11" text-anchor="middle">Plant Pathology Specialist</text>
+    <line x1="20" y1="150" x2="190" y2="150" stroke="#a7f3d0" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="105" y="170" fill="#065f46" font-size="11" font-weight="600" text-anchor="middle">• Calibrates Chemical Dosages</text>
+  </g>
+
+  <!-- External Entity 3: SYSTEM ADMINISTRATOR (Right Side) -->
+  <g transform="translate(1190, 410)" filter="url(#shadow-soft)">
+    <rect width="210" height="210" rx="10" fill="url(#entity-admin)" stroke="#6d28d9" stroke-width="2.5"/>
+    <rect x="0" y="0" width="210" height="42" rx="10" fill="#6d28d9"/>
+    <text x="105" y="27" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">EXTERNAL ENTITY</text>
+    <circle cx="105" cy="80" r="24" fill="#8b5cf6" opacity="0.15"/>
+    <text x="105" y="88" fill="#6d28d9" font-size="24" text-anchor="middle">🛡️</text>
+    <text x="105" y="122" fill="#0f172a" font-size="16" font-weight="800" text-anchor="middle">ADMINISTRATOR</text>
+    <text x="105" y="142" fill="#475569" font-size="11" text-anchor="middle">AgriSense Ops &amp; Security</text>
+    <line x1="20" y1="155" x2="190" y2="155" stroke="#ddd6fe" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="105" y="174" fill="#5b21b6" font-size="11" font-weight="600" text-anchor="middle">• Real-Time Traffic &amp; Users</text>
+    <text x="105" y="192" fill="#5b21b6" font-size="11" font-weight="600" text-anchor="middle">• Vegetable Disease Trends</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- 2. DATA STORES (Gane & Sarson Open-Ended Bars)                            -->
+  <!-- ========================================================================= -->
+
+  <!-- D1: User Accounts & Farmers DB (Top Center) -->
+  <g transform="translate(340, 110)">
+    <rect width="240" height="40" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+    <line x1="45" y1="0" x2="45" y2="40" stroke="#64748b" stroke-width="1.8"/>
+    <text x="22" y="25" fill="#334155" font-size="12" font-weight="800" text-anchor="middle">D1</text>
+    <text x="140" y="25" fill="#1e293b" font-size="12" font-weight="700" text-anchor="middle">User Accounts &amp; Profiles</text>
+  </g>
+
+  <!-- D2: Crop Scans & Diagnosis History (Mid Center) -->
+  <g transform="translate(710, 260)">
+    <rect width="250" height="40" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+    <line x1="45" y1="0" x2="45" y2="40" stroke="#64748b" stroke-width="1.8"/>
+    <text x="22" y="25" fill="#334155" font-size="12" font-weight="800" text-anchor="middle">D2</text>
+    <text x="145" y="25" fill="#1e293b" font-size="12" font-weight="700" text-anchor="middle">Scan &amp; Diagnosis History</text>
+  </g>
+
+  <!-- D3: Crop Pathology & Disease DB (Mid Center) -->
+  <g transform="translate(710, 480)">
+    <rect width="250" height="40" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+    <line x1="45" y1="0" x2="45" y2="40" stroke="#64748b" stroke-width="1.8"/>
+    <text x="22" y="25" fill="#334155" font-size="12" font-weight="800" text-anchor="middle">D3</text>
+    <text x="145" y="25" fill="#1e293b" font-size="12" font-weight="700" text-anchor="middle">Pathology &amp; Disease KB</text>
+  </g>
+
+  <!-- D4: Agricultural Inputs & Products Catalog (Bottom Center) -->
+  <g transform="translate(340, 710)">
+    <rect width="240" height="40" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+    <line x1="45" y1="0" x2="45" y2="40" stroke="#64748b" stroke-width="1.8"/>
+    <text x="22" y="25" fill="#334155" font-size="12" font-weight="800" text-anchor="middle">D4</text>
+    <text x="140" y="25" fill="#1e293b" font-size="12" font-weight="700" text-anchor="middle">AgriStore Product Catalog</text>
+  </g>
+
+  <!-- D5: Orders & Transactions DB (Bottom Center) -->
+  <g transform="translate(340, 770)">
+    <rect width="240" height="40" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+    <line x1="45" y1="0" x2="45" y2="40" stroke="#64748b" stroke-width="1.8"/>
+    <text x="22" y="25" fill="#334155" font-size="12" font-weight="800" text-anchor="middle">D5</text>
+    <text x="140" y="25" fill="#1e293b" font-size="12" font-weight="700" text-anchor="middle">Orders &amp; Invoices Store</text>
+  </g>
+
+  <!-- D6: Audit Logs & Visitor Stats (Top Right) -->
+  <g transform="translate(1010, 110)">
+    <rect width="230" height="40" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+    <line x1="45" y1="0" x2="45" y2="40" stroke="#64748b" stroke-width="1.8"/>
+    <text x="22" y="25" fill="#334155" font-size="12" font-weight="800" text-anchor="middle">D6</text>
+    <text x="135" y="25" fill="#1e293b" font-size="12" font-weight="700" text-anchor="middle">Visitor Metrics &amp; Audit Logs</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- 3. INTERNAL SYSTEM PROCESSES (Rounded Process Shapes with Numbering)       -->
+  <!-- ========================================================================= -->
+
+  <!-- Process 1.0: User Authentication & Profile Management -->
+  <g transform="translate(340, 190)" filter="url(#shadow-proc)">
+    <rect width="240" height="80" rx="20" fill="url(#process-grad)" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="0" y="0" width="240" height="26" rx="12" fill="#7c3aed"/>
+    <text x="120" y="18" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">PROCESS 1.0</text>
+    <text x="120" y="47" fill="#0f172a" font-size="13" font-weight="700" text-anchor="middle">User Authentication &amp;</text>
+    <text x="120" y="65" fill="#475569" font-size="12" font-weight="600" text-anchor="middle">Profile Management</text>
+  </g>
+
+  <!-- Process 2.0: Botanical Specimen Validation Engine -->
+  <g transform="translate(340, 340)" filter="url(#shadow-proc)">
+    <rect width="240" height="95" rx="20" fill="url(#process-grad)" stroke="#0284c7" stroke-width="2.2"/>
+    <rect x="0" y="0" width="240" height="26" rx="12" fill="#0284c7"/>
+    <text x="120" y="18" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">PROCESS 2.0 (NEW)</text>
+    <text x="120" y="48" fill="#0f172a" font-size="13" font-weight="700" text-anchor="middle">Botanical Specimen</text>
+    <text x="120" y="66" fill="#0369a1" font-size="12" font-weight="700" text-anchor="middle">Optical Canvas Validator</text>
+    <text x="120" y="84" fill="#64748b" font-size="10.5" text-anchor="middle">Filters Human / Screen / Inanimate</text>
+  </g>
+
+  <!-- Process 3.0: AI Multi-Pathogen Diagnosis Engine -->
+  <g transform="translate(710, 340)" filter="url(#shadow-proc)">
+    <rect width="250" height="95" rx="20" fill="url(#process-grad)" stroke="#059669" stroke-width="2.5"/>
+    <rect x="0" y="0" width="250" height="26" rx="12" fill="#059669"/>
+    <text x="125" y="18" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">PROCESS 3.0</text>
+    <text x="125" y="48" fill="#0f172a" font-size="13.5" font-weight="800" text-anchor="middle">AI Crop Pathology</text>
+    <text x="125" y="66" fill="#047857" font-size="12" font-weight="700" text-anchor="middle">Diagnosis Engine</text>
+    <text x="125" y="84" fill="#64748b" font-size="10.5" text-anchor="middle">Single / Dual / Triple Disease Complex</text>
+  </g>
+
+  <!-- Process 4.0: Agronomy Advisory & Prescription Generator -->
+  <g transform="translate(710, 560)" filter="url(#shadow-proc)">
+    <rect width="250" height="90" rx="20" fill="url(#process-grad)" stroke="#10b981" stroke-width="2"/>
+    <rect x="0" y="0" width="250" height="26" rx="12" fill="#10b981"/>
+    <text x="125" y="18" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">PROCESS 4.0</text>
+    <text x="125" y="48" fill="#0f172a" font-size="13" font-weight="700" text-anchor="middle">Agronomy Advisory &amp;</text>
+    <text x="125" y="66" fill="#047857" font-size="12" font-weight="600" text-anchor="middle">Prescription Generator</text>
+  </g>
+
+  <!-- Process 5.0: AgriStore Order & Cart Processing -->
+  <g transform="translate(340, 560)" filter="url(#shadow-proc)">
+    <rect width="240" height="85" rx="20" fill="url(#process-grad)" stroke="#ea580c" stroke-width="2"/>
+    <rect x="0" y="0" width="240" height="26" rx="12" fill="#ea580c"/>
+    <text x="120" y="18" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">PROCESS 5.0</text>
+    <text x="120" y="48" fill="#0f172a" font-size="13" font-weight="700" text-anchor="middle">AgriStore &amp; Order</text>
+    <text x="120" y="66" fill="#9a3412" font-size="12" font-weight="600" text-anchor="middle">Fulfillment Engine</text>
+  </g>
+
+  <!-- Process 6.0: System Administration & Analytics Engine -->
+  <g transform="translate(1010, 200)" filter="url(#shadow-proc)">
+    <rect width="230" height="95" rx="20" fill="url(#process-grad)" stroke="#475569" stroke-width="2"/>
+    <rect x="0" y="0" width="230" height="26" rx="12" fill="#475569"/>
+    <text x="115" y="18" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle">PROCESS 6.0 (ADMIN)</text>
+    <text x="115" y="48" fill="#0f172a" font-size="13" font-weight="700" text-anchor="middle">Analytics &amp; Intelligence</text>
+    <text x="115" y="66" fill="#334155" font-size="12" font-weight="600" text-anchor="middle">Surveillance Engine</text>
+    <text x="115" y="83" fill="#64748b" font-size="10.5" text-anchor="middle">Visits, Logins &amp; Vegetable Trends</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- 4. DIRECTED DATA FLOW ARROWS & LABELS                                      -->
+  <!-- ========================================================================= -->
+
+  <!-- Flow 1: Farmer -> Process 1.0 (Login Details) -->
+  <path d="M 250 200 L 332 200" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <rect x="254" y="184" width="74" height="18" rx="4" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="291" y="196" fill="#6d28d9" font-size="10" font-weight="700" text-anchor="middle">Login Details</text>
+
+  <!-- Flow 2: Process 1.0 -> Farmer (Auth Token & Farm Profile) -->
+  <path d="M 332 240 L 258 240" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <rect x="254" y="244" width="74" height="18" rx="4" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="291" y="256" fill="#6d28d9" font-size="10" font-weight="700" text-anchor="middle">Token / Profile</text>
+
+  <!-- Flow 3: Process 1.0 <-> D1 (User Accounts) -->
+  <path d="M 460 190 L 460 158" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text x="475" y="176" fill="#475569" font-size="9.5" font-weight="600">CRUD Users</text>
+
+  <!-- Flow 4: Farmer -> Process 2.0 (Leaf Image + Crop Type) -->
+  <path d="M 250 360 L 332 360" fill="none" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <rect x="252" y="342" width="78" height="20" rx="4" fill="#ffffff" stroke="#bae6fd"/>
+  <text x="291" y="356" fill="#0284c7" font-size="10" font-weight="700" text-anchor="middle">Leaf Image / Info</text>
+
+  <!-- Flow 5: Process 2.0 -> Farmer (Rejection Alert if Non-Crop) -->
+  <path d="M 332 400 L 258 400" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+  <rect x="252" y="404" width="78" height="20" rx="4" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="291" y="417" fill="#dc2626" font-size="9.5" font-weight="700" text-anchor="middle">🚫 Rejection Notice</text>
+
+  <!-- Flow 6: Process 2.0 -> Process 3.0 (Validated Botanical Specimen) -->
+  <path d="M 580 385 L 702 385" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <rect x="595" y="368" width="95" height="22" rx="4" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="642" y="382" fill="#047857" font-size="10" font-weight="800" text-anchor="middle">Validated Specimen</text>
+
+  <!-- Flow 7: Process 3.0 <-> D3 (Disease KB queries) -->
+  <path d="M 780 435 L 780 472" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <rect x="785" y="445" width="85" height="18" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="827" y="457" fill="#334155" font-size="9.5" font-weight="600" text-anchor="middle">Match Pathogens</text>
+
+  <!-- Flow 8: Process 3.0 -> D2 (Save Diagnosis History) -->
+  <path d="M 780 340 L 780 308" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <rect x="785" y="316" width="70" height="18" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="820" y="328" fill="#475569" font-size="9.5" font-weight="600" text-anchor="middle">Save Record</text>
+
+  <!-- Flow 9: Process 3.0 -> Process 4.0 (Diagnosis Results) -->
+  <path d="M 835 435 L 835 552" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <rect x="840" y="490" width="95" height="20" rx="4" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="887" y="503" fill="#047857" font-size="10" font-weight="700" text-anchor="middle">Diagnosis Results</text>
+
+  <!-- Flow 10: Agronomist -> Process 4.0 (Expert Prescriptions & Chemical Calibration) -->
+  <path d="M 250 780 L 730 780 L 730 658" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <rect x="360" y="768" width="180" height="22" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="450" y="782" fill="#065f46" font-size="10" font-weight="700" text-anchor="middle">Calibrated Treatment Protocols</text>
+
+  <!-- Flow 11: Agronomist -> D3 (Pathogen updates) -->
+  <path d="M 250 820 L 980 820 L 980 500 L 968 500" fill="none" stroke="#047857" stroke-width="1.8" stroke-dasharray="4,4" marker-end="url(#arrow-green)"/>
+  <rect x="860" y="808" width="115" height="20" rx="3" fill="#ffffff" stroke="#86efac"/>
+  <text x="917" y="821" fill="#065f46" font-size="9.5" font-weight="600" text-anchor="middle">Pathology Updates</text>
+
+  <!-- Flow 12: Process 4.0 -> Farmer (Comprehensive Treatment Advisory: Chemical, Organic, Care) -->
+  <path d="M 710 605 L 145 605 L 145 348" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="280" y="593" width="140" height="22" rx="4" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="350" y="607" fill="#065f46" font-size="10" font-weight="800" text-anchor="middle">Treatment Advisories</text>
+
+  <!-- Flow 13: Process 4.0 -> Process 5.0 (Prescribed Treatment Products & Bundles) -->
+  <path d="M 710 630 L 588 630" fill="none" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <rect x="600" y="618" width="98" height="20" rx="4" fill="#ffffff" stroke="#fed7aa"/>
+  <text x="649" y="631" fill="#ea580c" font-size="9.5" font-weight="700" text-anchor="middle">Auto-Cart Bundles</text>
+
+  <!-- Flow 14: Farmer -> Process 5.0 (Store Orders & Cart Checkout) -->
+  <path d="M 220 340 L 220 575 L 332 575" fill="none" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <rect x="180" y="475" width="80" height="20" rx="4" fill="#ffffff" stroke="#fed7aa"/>
+  <text x="220" y="488" fill="#ea580c" font-size="10" font-weight="700" text-anchor="middle">Product Orders</text>
+
+  <!-- Flow 15: Process 5.0 -> Farmer (Order Confirmation & Invoice) -->
+  <path d="M 340 610 L 200 610 L 200 348" fill="none" stroke="#ea580c" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <rect x="195" y="525" width="85" height="20" rx="4" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="237" y="538" fill="#c2410c" font-size="9.5" font-weight="700" text-anchor="middle">Order Receipt</text>
+
+  <!-- Flow 16: Process 5.0 <-> D4 / D5 -->
+  <path d="M 460 645 L 460 702" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text x="475" y="680" fill="#475569" font-size="9.5" font-weight="600">Stock &amp; Sales</text>
+
+  <!-- Flow 17: Administrator -> Process 1.0 (Admin Login) -->
+  <path d="M 1190 440 L 588 440 L 588 278" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <rect x="850" y="430" width="95" height="20" rx="4" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="897" y="443" fill="#6d28d9" font-size="9.5" font-weight="700" text-anchor="middle">Admin Login (MFA)</text>
+
+  <!-- Flow 18: Administrator -> Process 6.0 (Administrative Updates & System Config) -->
+  <path d="M 1295 410 L 1295 245 L 1248 245" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="1225" y="320" width="130" height="22" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="1290" y="334" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">Administrative Updates</text>
+
+  <!-- Flow 19: Process 6.0 -> Administrator (Real-Time Visitor Stats, Active Users & Disease Analytics) -->
+  <path d="M 1240 270 L 1270 270 L 1270 410" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="1205" y="360" width="135" height="22" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="1272" y="374" fill="#0f172a" font-size="10" font-weight="800" text-anchor="middle">Visitor &amp; Disease Metrics</text>
+
+  <!-- Flow 20: Process 6.0 <-> D6 (Visitor & Login Audit Logs) -->
+  <path d="M 1125 200 L 1125 158" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <text x="1135" y="180" fill="#475569" font-size="9.5" font-weight="600">Track Visits &amp; IPs</text>
+
+  <!-- Flow 21: Process 6.0 reads D2 (Scan analytics for Vegetable Disease Dashboard) -->
+  <path d="M 1010 240 L 968 240" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <text x="965" y="230" fill="#047857" font-size="9.5" font-weight="700" text-anchor="end">Aggregate Scans</text>
+
+  <!-- ========================================================================= -->
+  <!-- 5. DIAGRAM LEGEND & NOTATION BOX                                          -->
+  <!-- ========================================================================= -->
+  <g transform="translate(40, 915)">
+    <rect width="1360" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="25" y="29" fill="#0f172a" font-size="12" font-weight="800">NOTATION LEGEND:</text>
+
+    <!-- Entity -->
+    <rect x="150" y="16" width="22" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="180" y="29" fill="#334155" font-size="11.5" font-weight="600">External Entity (Source / Sink)</text>
+
+    <!-- Process -->
+    <rect x="370" y="15" width="28" height="18" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <text x="408" y="29" fill="#334155" font-size="11.5" font-weight="600">Internal System Process</text>
+
+    <!-- Data Store -->
+    <rect x="560" y="16" width="30" height="16" rx="2" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="570" y1="16" x2="570" y2="32" stroke="#64748b" stroke-width="1.5"/>
+    <text x="600" y="29" fill="#334155" font-size="11.5" font-weight="600">Data Store (Database / Table)</text>
+
+    <!-- Directed Flow -->
+    <line x1="800" y1="24" x2="835" y2="24" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+    <text x="845" y="29" fill="#334155" font-size="11.5" font-weight="600">Data Flow (Movement of Information)</text>
+
+    <!-- Rejection flow -->
+    <line x1="1080" y1="24" x2="1115" y2="24" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrow-red)"/>
+    <text x="1125" y="29" fill="#dc2626" font-size="11.5" font-weight="700">Validation Rejection Flow</text>
+  </g>
+</svg>

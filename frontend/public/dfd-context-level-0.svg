@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" width="100%" height="100%" style="background:#ffffff; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-8%" y="-8%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <filter id="proc-shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#047857" flood-opacity="0.18"/>
+    </filter>
+
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+
+    <linearGradient id="head-bg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+
+    <radialGradient id="system-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Banner -->
+  <rect x="25" y="20" width="1050" height="60" rx="10" fill="url(#head-bg)" filter="url(#shadow)"/>
+  <text x="50" y="52" fill="#ffffff" font-size="20" font-weight="800">3.1.2 DATA FLOW DIAGRAM — LEVEL 0 (CONTEXT DIAGRAM)</text>
+  <text x="50" y="68" fill="#a7f3d0" font-size="12" font-weight="500">AgriSense AI: System Context &amp; Boundary Environment</text>
+
+  <!-- Central System Bubble (Process 0.0) -->
+  <g transform="translate(550, 340)" filter="url(#proc-shadow)">
+    <circle cx="0" cy="0" r="140" fill="url(#system-grad)" stroke="#047857" stroke-width="3"/>
+    <circle cx="0" cy="0" r="128" fill="#ffffff" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="0" y="-55" fill="#065f46" font-size="13" font-weight="800" text-anchor="middle">PROCESS 0.0</text>
+    <text x="0" y="-20" fill="#0f172a" font-size="20" font-weight="800" text-anchor="middle">AgriSense AI</text>
+    <text x="0" y="5" fill="#047857" font-size="15" font-weight="700" text-anchor="middle">Smart Crop Health</text>
+    <text x="0" y="28" fill="#047857" font-size="15" font-weight="700" text-anchor="middle">&amp; Agri-Store System</text>
+    <rect x="-70" y="48" width="140" height="24" rx="12" fill="#047857"/>
+    <text x="0" y="64" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">CORE SYSTEM</text>
+  </g>
+
+  <!-- External Entity 1: FARMER (Left) -->
+  <g transform="translate(60, 230)" filter="url(#shadow)">
+    <rect width="180" height="220" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+    <rect x="0" y="0" width="180" height="36" rx="10" fill="#2563eb"/>
+    <text x="90" y="23" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">EXTERNAL ENTITY</text>
+    <circle cx="90" cy="72" r="22" fill="#3b82f6" opacity="0.15"/>
+    <text x="90" y="80" fill="#2563eb" font-size="22" text-anchor="middle">👨‍🌾</text>
+    <text x="90" y="112" fill="#0f172a" font-size="16" font-weight="800" text-anchor="middle">FARMER</text>
+    <line x1="20" y1="128" x2="160" y2="128" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="90" y="148" fill="#1e40af" font-size="11" font-weight="600" text-anchor="middle">• Leaf &amp; Fruit Photos</text>
+    <text x="90" y="168" fill="#1e40af" font-size="11" font-weight="600" text-anchor="middle">• Crop &amp; Field Metadata</text>
+    <text x="90" y="188" fill="#1e40af" font-size="11" font-weight="600" text-anchor="middle">• E-Commerce Orders</text>
+  </g>
+
+  <!-- External Entity 2: AGRONOMIST (Bottom Right) -->
+  <g transform="translate(860, 410)" filter="url(#shadow)">
+    <rect width="180" height="190" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2.5"/>
+    <rect x="0" y="0" width="180" height="36" rx="10" fill="#059669"/>
+    <text x="90" y="23" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">EXTERNAL ENTITY</text>
+    <circle cx="90" cy="72" r="22" fill="#10b981" opacity="0.15"/>
+    <text x="90" y="80" fill="#059669" font-size="22" text-anchor="middle">🔬</text>
+    <text x="90" y="112" fill="#0f172a" font-size="16" font-weight="800" text-anchor="middle">AGRONOMIST</text>
+    <line x1="20" y1="128" x2="160" y2="128" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="90" y="148" fill="#065f46" font-size="11" font-weight="600" text-anchor="middle">• Treatment Protocols</text>
+    <text x="90" y="168" fill="#065f46" font-size="11" font-weight="600" text-anchor="middle">• Chemical Dosage Rules</text>
+  </g>
+
+  <!-- External Entity 3: ADMINISTRATOR (Top Right) -->
+  <g transform="translate(860, 110)" filter="url(#shadow)">
+    <rect width="180" height="200" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5"/>
+    <rect x="0" y="0" width="180" height="36" rx="10" fill="#7c3aed"/>
+    <text x="90" y="23" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">EXTERNAL ENTITY</text>
+    <circle cx="90" cy="72" r="22" fill="#8b5cf6" opacity="0.15"/>
+    <text x="90" y="80" fill="#7c3aed" font-size="22" text-anchor="middle">🛡️</text>
+    <text x="90" y="112" fill="#0f172a" font-size="16" font-weight="800" text-anchor="middle">ADMINISTRATOR</text>
+    <line x1="20" y1="128" x2="160" y2="128" stroke="#e9d5ff" stroke-width="1"/>
+    <text x="90" y="148" fill="#5b21b6" font-size="11" font-weight="600" text-anchor="middle">• System Management</text>
+    <text x="90" y="168" fill="#5b21b6" font-size="11" font-weight="600" text-anchor="middle">• Real-Time Analytics</text>
+    <text x="90" y="188" fill="#5b21b6" font-size="11" font-weight="600" text-anchor="middle">• Farmer Surveillance</text>
+  </g>
+
+  <!-- FLOWS: Farmer <-> System -->
+  <!-- 1. Leaf Images, Crop Details & Orders -->
+  <path d="M 240 280 L 415 280" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+  <rect x="250" y="258" width="150" height="20" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="325" y="272" fill="#1d4ed8" font-size="10" font-weight="700" text-anchor="middle">Leaf Images, Crop Info &amp; Orders</text>
+
+  <!-- 2. Login Details -->
+  <path d="M 240 320 L 410 320" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <rect x="265" y="306" width="120" height="18" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="325" y="319" fill="#1d4ed8" font-size="9.5" font-weight="600" text-anchor="middle">Login Credentials</text>
+
+  <!-- 3. Diagnosis Results & Treatment Advisories -->
+  <path d="M 412 365 L 248 365" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)"/>
+  <rect x="248" y="370" width="155" height="20" rx="4" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="325" y="384" fill="#065f46" font-size="10" font-weight="800" text-anchor="middle">Diagnosis &amp; Treatment Advisories</text>
+
+  <!-- 4. Validation Rejection / Order Confirmation -->
+  <path d="M 420 410 L 248 410" fill="none" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="250" y="415" width="150" height="20" rx="4" fill="#ffffff" stroke="#fed7aa"/>
+  <text x="325" y="429" fill="#c2410c" font-size="9.5" font-weight="700" text-anchor="middle">Validation Feedback / Invoice</text>
+
+  <!-- FLOWS: Administrator <-> System -->
+  <!-- 1. Admin Login & System Updates -->
+  <path d="M 860 210 L 675 250" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <rect x="705" y="210" width="140" height="20" rx="4" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="775" y="224" fill="#6d28d9" font-size="9.5" font-weight="700" text-anchor="middle">Admin Updates &amp; Config</text>
+
+  <!-- 2. Real-Time Visitor Stats & Vegetable Analytics -->
+  <path d="M 670 290 L 852 245" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <rect x="685" y="278" width="165" height="20" rx="4" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="767" y="292" fill="#5b21b6" font-size="9.5" font-weight="800" text-anchor="middle">Visitor Stats &amp; Disease Trends</text>
+
+  <!-- FLOWS: Agronomist <-> System -->
+  <!-- 1. Prescriptions & Validated Treatment Guidelines -->
+  <path d="M 860 490 L 685 410" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <rect x="700" y="455" width="150" height="20" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="775" y="469" fill="#065f46" font-size="9.5" font-weight="700" text-anchor="middle">Treatment Guidelines &amp; Dosages</text>
+
+  <!-- 2. Pathogen Knowledge Verification -->
+  <path d="M 675 440 L 852 525" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="680" y="495" width="160" height="20" rx="4" fill="#ffffff" stroke="#86efac"/>
+  <text x="760" y="509" fill="#047857" font-size="9.5" font-weight="600" text-anchor="middle">Diagnosis Anomaly Escalations</text>
+</svg>

@@ -298,32 +298,72 @@ export const diseaseProductsMapping = {
   'Leaf Spot': ['prod-1', 'prod-2', 'prod-10', 'prod-6', 'prod-14'],
   'Rice Blast': ['prod-4', 'prod-5', 'prod-8', 'prod-10', 'prod-12'],
   'Corn Rust': ['prod-3', 'prod-4', 'prod-9', 'prod-12'],
-  'Healthy': ['prod-9', 'prod-6', 'prod-11', 'prod-14']
+  'Healthy': ['prod-9', 'prod-6', 'prod-11', 'prod-14'],
+  'Tomato Triple Disease': ['prod-1', 'prod-2', 'prod-5', 'prod-6', 'prod-7', 'prod-12', 'prod-13'],
+  'Chili Triple Disease': ['prod-5', 'prod-3', 'prod-4', 'prod-2', 'prod-8', 'prod-12', 'prod-13'],
+  'Potato Triple Disease': ['prod-5', 'prod-1', 'prod-2', 'prod-7', 'prod-12', 'prod-13'],
+  'Mango Triple Disease': ['prod-5', 'prod-3', 'prod-4', 'prod-2', 'prod-8', 'prod-12', 'prod-13'],
+  'Tomato Multi-Disease': ['prod-1', 'prod-2', 'prod-5', 'prod-6', 'prod-7', 'prod-12', 'prod-13'],
+  'Mango Multi-Disease': ['prod-3', 'prod-4', 'prod-5', 'prod-6', 'prod-12', 'prod-13'],
+  'Chili Anthracnose': ['prod-5', 'prod-1', 'prod-6', 'prod-12', 'prod-13'],
+  'Citrus Canker': ['prod-2', 'prod-8', 'prod-12', 'prod-13'],
+  'Onion Purple Blotch': ['prod-1', 'prod-5', 'prod-6', 'prod-12'],
+  'Grape Downy Mildew': ['prod-5', 'prod-2', 'prod-7', 'prod-12']
 };
 
-// Function to fetch products by disease name
+// Function to fetch products by disease name or multiple diseases
 export const getProductsByDisease = (disease) => {
-  const matchedIds = diseaseProductsMapping[disease] || diseaseProductsMapping['Healthy'];
-  return allProducts.filter(product => matchedIds.includes(product.id));
+  if (Array.isArray(disease)) {
+    const allIds = new Set();
+    disease.forEach((d) => {
+      const ids = diseaseProductsMapping[d] || [];
+      ids.forEach((id) => allIds.add(id));
+      allProducts.forEach((p) => {
+        if (p.diseaseMatch.some((dm) => d.toLowerCase().includes(dm.toLowerCase()) || dm.toLowerCase().includes(d.toLowerCase()))) {
+          allIds.add(p.id);
+        }
+      });
+    });
+    return allProducts.filter((product) => allIds.has(product.id));
+  }
+
+  const matchedIds =
+    diseaseProductsMapping[disease] ||
+    (disease && (disease.includes('Triple') || disease.includes('Multi')) ? diseaseProductsMapping['Tomato Triple Disease'] : null) ||
+    diseaseProductsMapping['Healthy'];
+  return allProducts.filter((product) => matchedIds.includes(product.id));
 };
 
 // Treatment bundles for 1-click kit purchasing
 export const getTreatmentBundleByDisease = (disease) => {
+  const isTriple = typeof disease === 'string' && (disease.includes('Triple') || disease.includes('3'));
+  const isMulti = typeof disease === 'string' && (disease.includes('Multi') || disease.includes('Dual') || isTriple);
   const items = getProductsByDisease(disease);
-  const coreItems = items.slice(0, 3);
+  const coreItems = isTriple ? items.slice(0, 5) : (isMulti ? items.slice(0, 4) : items.slice(0, 3));
   const totalPrice = coreItems.reduce((sum, item) => sum + item.price, 0);
-  const bundleDiscount = Math.round(totalPrice * 0.15); // 15% bundle discount
+  const bundleDiscount = Math.round(totalPrice * (isTriple ? 0.20 : 0.15));
   const bundlePrice = totalPrice - bundleDiscount;
 
+  let bundleName = `${disease} Comprehensive Treatment Kit`;
+  if (isTriple) {
+    if (disease.includes('Chili')) bundleName = 'Chili Triple-Action Rescue Bundle (Anthracnose + Mildew + Bacterial Spot)';
+    else if (disease.includes('Potato')) bundleName = 'Potato Triple-Defense Tuber & Foliar Shield (Late Blight + Early Blight + Black Scurf)';
+    else if (disease.includes('Mango')) bundleName = 'Mango Orchard Triple Shield Bundle (Anthracnose + Mildew + Black Spot)';
+    else bundleName = 'Tomato Triple-Defense Care Package (Early Blight + Late Blight + Septoria Kit)';
+  } else if (isMulti) {
+    if (disease.includes('Mango')) bundleName = 'Mango Dual-Defense Orchard Kit (Anthracnose + Powdery Mildew)';
+    else bundleName = 'Tomato Dual-Defense Treatment Package (Blight + Leaf Spot Eradicator Kit)';
+  }
+
   return {
-    id: `bundle-${disease.toLowerCase().replace(/\s+/g, '-')}`,
-    name: `${disease} Comprehensive Treatment Kit`,
+    id: `bundle-${typeof disease === 'string' ? disease.toLowerCase().replace(/\s+/g, '-') : 'multi'}`,
+    name: bundleName,
     disease,
     items: coreItems,
     originalPrice: totalPrice,
     bundlePrice: bundlePrice,
     savings: bundleDiscount,
-    estimatedDelivery: '1-2 Business Days'
+    estimatedDelivery: '1-2 Business Days (Express Farm Dispatch)'
   };
 };
 

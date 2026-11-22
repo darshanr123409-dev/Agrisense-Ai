@@ -48,7 +48,8 @@ export default function AgriStore() {
 
   // Cart calculations
   const cartSubtotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    if (!Array.isArray(cart)) return 0;
+    return cart.reduce((sum, item) => sum + (item?.product?.price || 0) * (item?.quantity || 1), 0);
   }, [cart]);
 
   const discountAmount = Math.round((cartSubtotal * discountApplied) / 100);

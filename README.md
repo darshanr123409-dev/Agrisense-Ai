@@ -4,277 +4,198 @@
 
 AgriSense AI is a full-stack smart agriculture application that helps farmers detect crop diseases using images and receive treatment and irrigation recommendations in **English and Kannada**.
 
-The system combines a **React.js frontend** with a **Node.js/Express REST API** and AI-powered crop analysis to provide farmers with a simple and accessible precision-agriculture solution.
+The platform combines a React.js frontend, Node.js/Express REST API, and AI-powered crop analysis to provide farmers with an accessible precision-agriculture solution.
 
 ---
 
 ## 🎯 Project Overview
 
-AgriSense AI allows farmers to:
+AgriSense AI helps farmers:
 
-* 👤 Create and manage their account
-* 🔐 Securely log in using JWT authentication
-* 📷 Upload crop images
-* 🌱 Select the crop type
-* 🤖 Analyze crops using AI
-* 🦠 Detect common crop diseases
-* 📊 View disease confidence and severity
-* 💊 Receive treatment recommendations
-* 💧 Receive irrigation guidance
-* 🌍 Use the application in English or Kannada
-* 📜 Track previous crop analyses
-* 📈 View farming statistics through a dashboard
-
----
+- Create and manage accounts.
+- Securely log in using JWT authentication.
+- Upload crop images.
+- Select crop types.
+- Analyze crops using AI.
+- Detect common crop diseases.
+- View disease confidence and severity.
+- Receive treatment recommendations.
+- Get irrigation guidance.
+- Use the application in English or Kannada.
+- Track previous crop analyses.
+- View farming statistics through a dashboard.
 
 ## ✨ Key Features
 
 ### 🔐 User Authentication
-
-* User registration
-* Secure login
-* JWT-based authentication
-* Password hashing using bcrypt
-* Protected API routes
+- User registration and login.
+- JWT-based authentication.
+- Password hashing using bcrypt.
+- Protected API routes.
 
 ### 📷 Crop Image Analysis
-
-* Drag-and-drop image upload
-* Crop type selection
-* Image validation
-* AI-powered disease analysis
-* Confidence percentage
-* Disease severity classification
+- Drag-and-drop image upload.
+- Crop type selection.
+- Image validation.
+- AI-powered disease analysis.
+- Confidence percentage.
+- Disease severity classification.
 
 ### 🦠 Disease Detection
 
-The current system supports diseases such as:
+The system supports disease categories such as:
 
-| Disease        | Severity | Type         |
-| -------------- | -------- | ------------ |
-| Early Blight   | High     | Fungal       |
-| Powdery Mildew | Medium   | Fungal       |
-| Leaf Spot      | Low      | Fungal       |
-| Healthy        | None     | Disease-free |
+| Disease | Severity | Type |
+|---|---|---|
+| Early Blight | High | Fungal |
+| Powdery Mildew | Medium | Fungal |
+| Leaf Spot | Low | Fungal |
+| Healthy | None | Disease-free |
 
 ### 🌍 Multilingual Support
-
-The application supports:
-
-* 🇬🇧 English
-* 🇮🇳 Kannada (ಕನ್ನಡ)
+- English 🇬🇧
+- Kannada 🇮🇳 (ಕನ್ನಡ)
 
 Users can switch languages using the language toggle.
 
 ### 💊 Smart Recommendations
-
-For detected diseases, the system provides:
-
-* Disease information
-* Treatment recommendations
-* Irrigation guidance
-* Severity information
-* Recommendations in English
-* Recommendations in Kannada
+- Disease information.
+- Treatment recommendations.
+- Irrigation guidance.
+- Severity information.
+- Recommendations in English and Kannada.
 
 ### 📊 Farmer Dashboard
+- Total analyses.
+- Healthy and diseased plant counts.
+- Recent analyses.
+- Disease statistics.
+- Quick image upload.
+- Detailed analysis results.
 
-The dashboard provides:
-
-* Total analyses
-* Healthy plant count
-* Diseased plant count
-* Recent analyses
-* Disease statistics
-* Quick image upload
-* Detailed analysis results
+### 🛡️ Admin Dashboard
+- Administrator login.
+- Protected admin access.
+- Administrative dashboard.
 
 ---
 
-# 🏗️ System Architecture
+## 🏗️ System Architecture
 
 ```text
-                    ┌─────────────────────┐
-                    │      Farmer         │
-                    │  Mobile / Desktop   │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │   React Frontend    │
-                    │                     │
-                    │ React + Vite        │
-                    │ React Router        │
-                    │ Zustand             │
-                    └──────────┬──────────┘
-                               │
-                         REST API / Axios
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │ Node.js + Express   │
-                    │      Backend        │
-                    ├─────────────────────┤
-                    │ Authentication      │
-                    │ Analysis API        │
-                    │ User API            │
-                    └──────────┬──────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    ▼                     ▼
-           ┌─────────────────┐   ┌─────────────────┐
-           │   AI Analysis   │   │ User / History │
-           │     Service     │   │     Storage     │
-           └─────────────────┘   └─────────────────┘
+             FARMER
+                |
+                v
+         REACT FRONTEND
+          (React + Vite)
+                |
+             REST API
+                |
+                v
+       NODE.JS + EXPRESS
+             BACKEND
+                |
+       +--------+--------+
+       |                 |
+       v                 v
+  AI ANALYSIS       AUTHENTICATION
+    SERVICE          & USER DATA
 ```
 
 ---
 
-# 📁 Project Structure
+## 📁 Project Structure
 
 ```text
 agrisense-ai-complete/
 │
 ├── backend/
 │   ├── src/
-│   │   ├── server.js
-│   │   │
 │   │   ├── middleware/
 │   │   │   └── auth.js
-│   │   │
 │   │   ├── routes/
 │   │   │   ├── auth.js
 │   │   │   ├── analysis.js
+│   │   │   ├── admin.js
 │   │   │   └── user.js
-│   │   │
-│   │   └── services/
-│   │       └── aiAnalysis.js
-│   │
+│   │   ├── services/
+│   │   │   └── aiAnalysis.js
+│   │   └── server.js
 │   ├── package.json
-│   ├── .env
-│   └── README.md
+│   └── .env
 │
 ├── frontend/
+│   ├── public/
 │   ├── src/
-│   │   ├── pages/
-│   │   │   ├── AuthPage.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   └── Profile.jsx
-│   │   │
 │   │   ├── components/
-│   │   │   ├── ImageUpload.jsx
-│   │   │   └── AnalysisResult.jsx
-│   │   │
-│   │   ├── store/
-│   │   │   └── authStore.js
-│   │   │
+│   │   ├── data/
+│   │   ├── pages/
 │   │   ├── services/
-│   │   │   └── api.js
-│   │   │
-│   │   ├── i18n.js
+│   │   ├── store/
+│   │   ├── utils/
 │   │   ├── App.jsx
+│   │   ├── i18n.js
 │   │   └── main.jsx
-│   │
 │   ├── index.html
-│   ├── vite.config.js
 │   ├── package.json
-│   ├── .env
-│   └── README.md
+│   └── .env
 │
 └── README.md
 ```
 
 ---
 
-# 🚀 Getting Started
+## 🚀 Getting Started
 
-## Prerequisites
+### Prerequisites
 
-Install the following before running the project:
+- Node.js
+- npm
+- Git
 
-* Node.js v14+
-* npm
-* Git
-
-Check your versions:
+### 1. Clone the Repository
 
 ```bash
-node --version
-npm --version
-git --version
+git clone https://github.com/darshanr123409-dev/Agrisense-Ai.git
+
+cd Agrisense-Ai
 ```
 
----
-
-## 1. Clone the Repository
-
-```bash
-git clone <your-github-repository-url>
-
-cd agrisense-ai-complete
-```
-
----
-
-# ⚙️ Backend Setup
-
-Open a terminal:
+### 2. Backend Setup
 
 ```bash
 cd backend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Create a `.env` file:
+Create a `.env` file using the following configuration:
 
 ```env
 NODE_ENV=development
 PORT=5000
 FRONTEND_URL=http://localhost:3000
 JWT_SECRET=your-secret-key
-HUGGINGFACE_API_KEY=optional
+HUGGINGFACE_API_KEY=your-api-key
 ```
 
-Start the development server:
+Use the actual configuration required by your application. Never commit real secrets.
+
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-Or:
-
-```bash
-npm start
-```
-
-Backend:
-
-```text
-http://localhost:5000
-```
-
----
-
-# 💻 Frontend Setup
+### 3. Frontend Setup
 
 Open another terminal:
 
 ```bash
 cd frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Create `.env`:
+Create a frontend `.env` file:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -286,451 +207,126 @@ Start the frontend:
 npm run dev
 ```
 
-Frontend:
-
-```text
-http://localhost:3000
-```
-
-Open the application in your browser.
+Open the local URL printed by Vite in your terminal.
 
 ---
 
-# 📱 User Journey
+## 🔐 API Endpoints
 
-```text
-1. Create Account
-       ↓
-2. Login
-       ↓
-3. Open Dashboard
-       ↓
-4. Upload Crop Image
-       ↓
-5. Select Crop Type
-       ↓
-6. AI Analysis
-       ↓
-7. Disease Detection
-       ↓
-8. View Confidence & Severity
-       ↓
-9. Treatment Recommendation
-       ↓
-10. Irrigation Guidance
-       ↓
-11. Save Analysis History
-```
+### Authentication
 
----
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/signup` | Register user |
+| POST | `/api/auth/login` | Login user |
+| GET | `/api/auth/verify` | Verify authentication |
 
-# 🔐 API Documentation
+### Crop Analysis
 
-## Authentication
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/analysis/analyze` | Analyze crop image |
+| GET | `/api/analysis/history` | View analysis history |
+| GET | `/api/analysis/analysis/:id` | Get analysis details |
+| GET | `/api/analysis/stats` | View statistics |
 
-### Signup
+### User
 
-```http
-POST /api/auth/signup
-```
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/user/profile` | Get profile |
+| PUT | `/api/user/profile` | Update profile |
 
-Example:
-
-```json
-{
-  "name": "John Farmer",
-  "email": "john@farm.com",
-  "password": "pass123",
-  "farmName": "Green Valley Farm",
-  "phone": "9876543210"
-}
-```
-
-### Login
-
-```http
-POST /api/auth/login
-```
-
-### Verify Token
-
-```http
-GET /api/auth/verify
-```
+*Refer to the actual backend routes for the final endpoint list.*
 
 ---
 
-## Crop Analysis
+## 🤖 AI Analysis Workflow
 
-### Analyze Crop
-
-```http
-POST /api/analysis/analyze
-```
-
-### Analysis History
-
-```http
-GET /api/analysis/history
-```
-
-### Get Specific Analysis
-
-```http
-GET /api/analysis/analysis/:id
-```
-
-### Statistics
-
-```http
-GET /api/analysis/stats
-```
+1. Farmer uploads a crop image.
+2. The image is submitted to the backend.
+3. The AI analysis service processes the image.
+4. Disease classification and confidence are generated.
+5. Treatment and irrigation recommendations are provided.
+6. Results are displayed in the frontend.
+7. Analysis history is maintained where supported by the backend.
 
 ---
 
-## User
+## 🧪 Testing
 
-### Get Profile
-
-```http
-GET /api/user/profile
-```
-
-### Update Profile
-
-```http
-PUT /api/user/profile
-```
-
----
-
-# 🤖 AI Analysis
-
-The crop analysis pipeline works as follows:
-
-```text
-Crop Image
-    ↓
-Image Upload
-    ↓
-Image Processing
-    ↓
-AI / ML Analysis
-    ↓
-Disease Prediction
-    ↓
-Confidence Score
-    ↓
-Severity Classification
-    ↓
-Treatment Recommendation
-    ↓
-Irrigation Recommendation
-    ↓
-Save Analysis
-```
-
-### Example Result
-
-```json
-{
-  "disease": "Early Blight",
-  "confidence": 94,
-  "severity": "High",
-  "treatment": "Apply appropriate fungicide and remove infected leaves.",
-  "irrigation": "Avoid excessive moisture on leaves."
-}
-```
-
-> **Important:** If the current implementation uses simulated/mock AI detection rather than a trained ML model, mention that clearly in the project. This makes the project description technically accurate.
-
----
-
-# 🧰 Technology Stack
-
-## Frontend
-
-* React 18
-* Vite
-* React Router
-* Zustand
-* Axios
-* HTML5
-* CSS3
-
-## Backend
-
-* Node.js
-* Express.js
-* JWT
-* bcrypt
-* Axios
-* Multer
-
-## AI
-
-* AI/ML disease classification service
-* Optional Hugging Face integration
-
----
-
-# 🧪 Testing
-
-## Backend
+### Backend
 
 ```bash
 cd backend
-
 npm test
 ```
 
-## Frontend
+### Frontend
 
 ```bash
 cd frontend
-
 npm run lint
 ```
 
----
-
-# 🧑‍🌾 Example Farmer Workflow
-
-### Step 1 — Register
-
-The farmer creates an account using:
-
-* Name
-* Email
-* Password
-* Farm name
-* Phone number
-
-### Step 2 — Upload Crop Image
-
-The farmer uploads an image of an affected crop leaf.
-
-### Step 3 — Select Crop
-
-The farmer selects the appropriate crop type.
-
-### Step 4 — AI Detection
-
-The system analyzes the image and returns:
-
-* Disease
-* Confidence
-* Severity
-
-### Step 5 — Recommendations
-
-The farmer receives:
-
-* Treatment recommendations
-* Irrigation guidance
-* Disease information
-
-### Step 6 — History
-
-The result is saved so the farmer can review previous analyses.
+Run these commands if the corresponding scripts are configured in `package.json`.
 
 ---
 
-# 📊 Dashboard
+## 🛠️ Technology Stack
 
-The dashboard displays:
+### Frontend
+- React 18
+- Vite
+- React Router
+- Zustand
+- Axios
+- CSS3
 
-```text
-┌────────────────────────────────────────┐
-│              FARM DASHBOARD             │
-├────────────────────────────────────────┤
-│                                        │
-│  Total       Healthy      Diseased     │
-│  Analysis     Plants       Plants      │
-│                                        │
-├────────────────────────────────────────┤
-│                                        │
-│       Upload New Crop Image            │
-│                                        │
-├────────────────────────────────────────┤
-│                                        │
-│          Recent Analyses               │
-│                                        │
-└────────────────────────────────────────┘
-```
+### Backend
+- Node.js
+- Express.js
+- JWT Authentication
+- Bcrypt
+- Axios
+- Multer
 
 ---
 
-# 🔮 Future Enhancements
+## 🌱 Sustainable Development Goals
 
-* [ ] Real TensorFlow/PyTorch disease model
-* [ ] MongoDB database
-* [ ] Cloudinary image storage
-* [ ] Weather API integration
-* [ ] Fertilizer recommendations
-* [ ] Crop growth monitoring
-* [ ] Mobile application using React Native
-* [ ] Push notifications
-* [ ] Admin dashboard
-* [ ] Batch image analysis
-* [ ] PDF disease reports
-* [ ] Multi-crop comparison
-* [ ] Voice-based farmer assistant
-* [ ] Offline support
-* [ ] More Indian regional languages
+AgriSense AI supports:
+
+- **SDG 2 – Zero Hunger:** Reducing crop losses through early disease detection.
+- **SDG 12 – Responsible Consumption:** Supporting sustainable farming practices.
+- **SDG 13 – Climate Action:** Encouraging efficient resource usage.
 
 ---
 
-# 🌱 SDG Alignment
+## 🤝 Contributing
 
-AgriSense AI contributes to the following **United Nations Sustainable Development Goals**:
-
-### 🌾 SDG 2 — Zero Hunger
-
-Early crop disease detection can help reduce crop losses and improve agricultural productivity.
-
-### ♻️ SDG 12 — Responsible Consumption and Production
-
-Smart treatment and irrigation recommendations can encourage efficient use of agricultural resources.
-
-### 🌍 SDG 13 — Climate Action
-
-Optimized irrigation and farming practices can contribute to more efficient resource usage.
+1. Fork the repository.
+2. Create a feature branch.
+3. Commit your changes.
+4. Push your branch.
+5. Open a Pull Request.
 
 ---
 
-# 🔒 Security
+## 📄 License
 
-The application implements:
-
-* JWT authentication
-* Password hashing using bcrypt
-* Protected API routes
-* Environment variables for secrets
-* Input validation
-* Image upload validation
-
-> Never commit your real `.env` file or API keys to GitHub.
-
-Add this to `.gitignore`:
-
-```gitignore
-node_modules/
-.env
-dist/
-uploads/
-```
+This project is licensed under the MIT License.
 
 ---
 
-# 📸 Screenshots
-
-Add screenshots of the main application here:
-
-### 🔐 Login / Signup
-
-```text
-Add screenshot here
-```
-
-### 📊 Farmer Dashboard
-
-```text
-Add screenshot here
-```
-
-### 📷 Crop Image Upload
-
-```text
-Add screenshot here
-```
-
-### 🦠 Disease Detection Result
-
-```text
-Add screenshot here
-```
-
-### 🌍 Kannada Interface
-
-```text
-Add screenshot here
-```
-
----
-
-# 🧑‍💻 GitHub Setup
-
-```bash
-git init
-
-git add .
-
-git commit -m "Initial commit - AgriSense AI"
-
-git branch -M main
-
-git remote add origin <your-github-repository-url>
-
-git push -u origin main
-```
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-2. Create a feature branch
-
-```bash
-git checkout -b feature/AmazingFeature
-```
-
-3. Commit your changes
-
-```bash
-git commit -m "Add AmazingFeature"
-```
-
-4. Push the branch
-
-```bash
-git push origin feature/AmazingFeature
-```
-
-5. Open a Pull Request
-
----
-
-# 📄 License
-
-This project is licensed under the **MIT License**.
-
-You are free to use, modify, and distribute this project according to the terms of the license.
-
----
-
-# 👨‍💻 Author
+## 👨‍💻 Author
 
 **AgriSense AI Team**
 
-Building smarter agriculture through AI-powered crop disease detection.
+Building smarter agriculture for farmers worldwide.
 
 ---
 
-# 📞 Support
-
-For issues, questions, or feedback:
-
-* Open an issue on GitHub
-* Contact the project team
-
----
-
-## 🌾 Happy Farming!
-
-**AgriSense AI — Detect Early. Treat Smart. Grow Better.**
+**Happy Farming! 🌾**
 
 Built with ❤️ for farmers worldwide.
