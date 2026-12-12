@@ -1,13 +1,16 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const { body, validationResult } = require('express-validator');
 const {
   generateToken,
   adminMiddleware,
+  seedDatabase,
   users,
   loginHistory,
   visitorStats,
   globalScans
 } = require('../middleware/auth');
+const { authRateLimiter } = require('../middleware/security');
 
 const router = express.Router();
 
@@ -19,89 +22,69 @@ const VEGETABLE_CROPS = new Set([
 ]);
 
 // Admin Login
-router.post('/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Admin email and password are required' });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-
-    // Default emergency check for super admin
-    if (normalizedEmail === 'admin@agrisense.ai' && password === 'admin123') {
-      let admin = users.get('admin@agrisense.ai');
-      if (!admin) {
-        const hashedPassword = await bcrypt.hash('admin123', 10);
-        admin = {
-          id: 'admin-001',
-          name: 'AgriSense Super Admin',
-          email: 'admin@agrisense.ai',
-          password: hashedPassword,
-          role: 'admin',
-          farmName: 'AgriSense Command Headquarters',
-          phone: '+91 80000 99999',
-          createdAt: new Date(),
-          lastLoginAt: new Date(),
-          loginCount: 1,
-          isOnline: true,
-          analysisHistory: []
-        };
-        users.set('admin@agrisense.ai', admin);
+router.post(
+  '/login',
+  authRateLimiter,
+  [
+    body('email').trim().isEmail().normalizeEmail().withMessage('Valid admin email is required'),
+    body('password').notEmpty().withMessage('Admin password is required')
+  ],
+  async (req, res) => {
+    try {
+      await seedDatabase();
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ error: errors.array()[0].msg });
       }
 
-      admin.lastLoginAt = new Date();
-      admin.loginCount = (admin.loginCount || 0) + 1;
-      admin.isOnline = true;
+      const { email, password } = req.body;
+      const normalizedEmail = email.toLowerCase().trim();
 
-      const token = generateToken(admin.id, 'admin');
-      return res.json({
+      // Lookup user in database and enforce admin role + bcrypt hash check
+      const user = users.get(normalizedEmail);
+      if (!user || user.role !== 'admin') {
+        return res.status(401).json({ error: 'Invalid admin credentials or unauthorized role' });
+      }
+
+      const passwordMatch = await bcrypt.compare(password, user.password);
+      if (!passwordMatch) {
+        return res.status(401).json({ error: 'Invalid admin credentials' });
+      }
+
+      user.lastLoginAt = new Date();
+      user.loginCount = (user.loginCount || 0) + 1;
+      user.isOnline = true;
+
+      loginHistory.unshift({
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        farmName: user.farmName || 'Command HQ',
+        role: 'admin',
+        loginTime: new Date(),
+        ip: req.ip || '127.0.0.1',
+        userAgent: String(req.headers['user-agent'] || 'Browser').slice(0, 200)
+      });
+
+      const token = generateToken(user.id, 'admin');
+
+      res.json({
         message: 'Admin authorization granted',
         token,
         admin: {
-          id: admin.id,
-          name: admin.name,
-          email: admin.email,
+          id: user.id,
+          name: user.name,
+          email: user.email,
           role: 'admin',
-          farmName: admin.farmName
+          farmName: user.farmName
         }
       });
+    } catch (error) {
+      console.error('Admin login error:', error);
+      res.status(500).json({ error: 'Admin login failed' });
     }
-
-    // Lookup user in database
-    const user = users.get(normalizedEmail);
-    if (!user || user.role !== 'admin') {
-      return res.status(401).json({ error: 'Invalid admin credentials or unauthorized role' });
-    }
-
-    const passwordMatch = await bcrypt.compare(password, user.password);
-    if (!passwordMatch) {
-      return res.status(401).json({ error: 'Invalid admin credentials' });
-    }
-
-    user.lastLoginAt = new Date();
-    user.loginCount = (user.loginCount || 0) + 1;
-    user.isOnline = true;
-
-    const token = generateToken(user.id, 'admin');
-
-    res.json({
-      message: 'Admin authorization granted',
-      token,
-      admin: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: 'admin',
-        farmName: user.farmName
-      }
-    });
-  } catch (error) {
-    console.error('Admin login error:', error);
-    res.status(500).json({ error: 'Admin login failed' });
   }
-});
+);
 
 // Track page visit / website session hit
 router.post('/track-visit', (req, res) => {

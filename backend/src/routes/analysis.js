@@ -16,11 +16,16 @@ router.post('/analyze', authMiddleware, async (req, res) => {
   try {
     const { imageData, cropType, fieldName, sampleTag, detectionScope, clientValidation } = req.body;
 
-    if (!imageData) {
-      return res.status(400).json({ error: 'Image data is required' });
+    if (!imageData || typeof imageData !== 'string') {
+      return res.status(400).json({ error: 'Valid image data is required' });
     }
 
-    const normalizedCrop = (cropType || 'tomato').toLowerCase().trim();
+    if (imageData.length > 15 * 1024 * 1024) {
+      return res.status(413).json({ error: 'Image payload exceeds maximum 15MB limit' });
+    }
+
+    const normalizedCrop = String(cropType || 'tomato').toLowerCase().trim().slice(0, 40);
+    const safeFieldName = String(fieldName || 'Monitored Plot').trim().slice(0, 100);
     const isVegetable = VEGETABLE_CROPS.has(normalizedCrop);
 
     // If optical canvas validator flagged as non-crop, reject immediately
@@ -35,7 +40,7 @@ router.post('/analyze', authMiddleware, async (req, res) => {
           message: clientValidation.message || 'Non-crop material detected. Only authentic vegetable and fruit crop photos are valid for diagnosis.',
           cropType: normalizedCrop,
           isVegetable,
-          fieldName: fieldName || 'Uploaded Specimen',
+          fieldName: safeFieldName || 'Uploaded Specimen',
           analyzedAt: new Date()
         },
         analysisId: 'scan-rejected-' + Date.now()
@@ -62,7 +67,7 @@ router.post('/analyze', authMiddleware, async (req, res) => {
           metrics: analysis.metrics || null,
           cropType: normalizedCrop,
           isVegetable,
-          fieldName: fieldName || 'Uploaded Specimen',
+          fieldName: safeFieldName || 'Uploaded Specimen',
           analyzedAt: new Date()
         },
         analysisId: 'scan-rejected-' + Date.now()
@@ -78,7 +83,7 @@ router.post('/analyze', authMiddleware, async (req, res) => {
       ...analysis,
       cropType: normalizedCrop,
       isVegetable,
-      fieldName: fieldName || 'Monitored Plot',
+      fieldName: safeFieldName,
       farmer: farmerName,
       userId: req.userId || 'guest',
       analyzedAt: new Date()

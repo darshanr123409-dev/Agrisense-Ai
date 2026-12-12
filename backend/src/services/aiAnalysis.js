@@ -1686,10 +1686,15 @@ const analyzeImage = async (
   clientValidation = null,
 ) => {
   try {
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => setTimeout(resolve, 200));
 
-    // Perform Botanical Specimen Validation
-    const validation = clientValidation || validateCropSpecimen(base64Image, sampleTag, cropType);
+    // Perform Botanical Specimen Validation (never allow clientValidation.isValid=true to bypass server check)
+    const serverValidation = validateCropSpecimen(base64Image, sampleTag, cropType);
+    const validation =
+      clientValidation && clientValidation.isValid === false
+        ? clientValidation
+        : serverValidation;
+
     if (!validation.isValid) {
       return {
         success: true,

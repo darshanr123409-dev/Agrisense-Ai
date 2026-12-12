@@ -11,7 +11,7 @@ const safeJsonParse = (key, fallback) => {
   }
 };
 
-export const useAdminAuthStore = create((set, get) => ({
+export const useAdminAuthStore = create((set) => ({
   adminToken: localStorage.getItem('adminToken') || null,
   adminUser: safeJsonParse('adminUser', null),
   isAdminAuthenticated: !!localStorage.getItem('adminToken'),

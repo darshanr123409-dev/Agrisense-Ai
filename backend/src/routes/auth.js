@@ -1,147 +1,173 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const { body, validationResult } = require('express-validator');
 const {
   generateToken,
-  verifyToken,
   authMiddleware,
+  seedDatabase,
   users,
-  loginHistory,
-  visitorStats
+  loginHistory
 } = require('../middleware/auth');
+const { authRateLimiter } = require('../middleware/security');
 
 const router = express.Router();
 
 // Store for password reset tokens (in production, use database)
 const resetTokens = new Map();
 
+const handleValidationErrors = (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: errors.array()[0].msg });
+  }
+  return null;
+};
+
 // Sign Up
-router.post('/signup', async (req, res) => {
-  try {
-    const { name, email, password, phone, farmName } = req.body;
+router.post(
+  '/signup',
+  authRateLimiter,
+  [
+    body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Name must be between 2 and 100 characters'),
+    body('email').trim().isEmail().normalizeEmail().withMessage('Valid email is required'),
+    body('password').isLength({ min: 6, max: 128 }).withMessage('Password must be at least 6 characters'),
+    body('phone').optional({ checkFalsy: true }).trim().isLength({ max: 25 }).withMessage('Invalid phone length'),
+    body('farmName').optional({ checkFalsy: true }).trim().isLength({ max: 120 }).withMessage('Farm name too long')
+  ],
+  async (req, res) => {
+    try {
+      await seedDatabase();
+      const validationError = handleValidationErrors(req, res);
+      if (validationError) return;
 
-    // Validation
-    if (!email || !password || !name) {
-      return res.status(400).json({ error: 'Name, email, and password are required' });
-    }
+      const { name, email, password, phone, farmName } = req.body;
+      const normalizedEmail = email.toLowerCase().trim();
 
-    const normalizedEmail = email.toLowerCase().trim();
+      // Check if user exists
+      if (users.has(normalizedEmail)) {
+        return res.status(409).json({ error: 'User already exists' });
+      }
 
-    // Check if user exists
-    if (users.has(normalizedEmail)) {
-      return res.status(409).json({ error: 'User already exists' });
-    }
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create user
-    const userId = 'usr-' + Date.now();
-    const newUser = {
-      id: userId,
-      name,
-      email: normalizedEmail,
-      password: hashedPassword,
-      phone: phone || '',
-      farmName: farmName || 'Independent Farmer Plot',
-      role: 'farmer',
-      createdAt: new Date(),
-      lastLoginAt: new Date(),
-      loginCount: 1,
-      isOnline: true,
-      analysisHistory: []
-    };
-
-    users.set(normalizedEmail, newUser);
-
-    // Record login history
-    loginHistory.unshift({
-      userId,
-      name,
-      email: normalizedEmail,
-      farmName: newUser.farmName,
-      role: 'farmer',
-      loginTime: new Date(),
-      ip: req.ip || req.headers['x-forwarded-for'] || '127.0.0.1',
-      userAgent: req.headers['user-agent'] || 'Browser'
-    });
-
-    const token = generateToken(userId, 'farmer');
-
-    res.status(201).json({
-      message: 'User registered successfully',
-      token,
-      user: {
+      // Create user
+      const userId = 'usr-' + Date.now();
+      const newUser = {
         id: userId,
-        name,
+        name: name.trim(),
+        email: normalizedEmail,
+        password: hashedPassword,
+        phone: (phone || '').trim(),
+        farmName: (farmName || 'Independent Farmer Plot').trim(),
+        role: 'farmer',
+        createdAt: new Date(),
+        lastLoginAt: new Date(),
+        loginCount: 1,
+        isOnline: true,
+        analysisHistory: []
+      };
+
+      users.set(normalizedEmail, newUser);
+
+      // Record login history
+      loginHistory.unshift({
+        userId,
+        name: newUser.name,
         email: normalizedEmail,
         farmName: newUser.farmName,
-        phone: newUser.phone,
-        role: 'farmer'
-      }
-    });
-  } catch (error) {
-    console.error('Signup error:', error);
-    res.status(500).json({ error: 'Signup failed' });
+        role: 'farmer',
+        loginTime: new Date(),
+        ip: req.ip || '127.0.0.1',
+        userAgent: String(req.headers['user-agent'] || 'Browser').slice(0, 200)
+      });
+
+      const token = generateToken(userId, 'farmer');
+
+      res.status(201).json({
+        message: 'User registered successfully',
+        token,
+        user: {
+          id: userId,
+          name: newUser.name,
+          email: normalizedEmail,
+          farmName: newUser.farmName,
+          phone: newUser.phone,
+          role: 'farmer'
+        }
+      });
+    } catch (error) {
+      console.error('Signup error:', error);
+      res.status(500).json({ error: 'Signup failed' });
+    }
   }
-});
+);
 
 // Login
-router.post('/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
+router.post(
+  '/login',
+  authRateLimiter,
+  [
+    body('email').trim().isEmail().normalizeEmail().withMessage('Valid email is required'),
+    body('password').notEmpty().withMessage('Password is required')
+  ],
+  async (req, res) => {
+    try {
+      await seedDatabase();
+      const validationError = handleValidationErrors(req, res);
+      if (validationError) return;
 
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required' });
-    }
+      const { email, password } = req.body;
+      const normalizedEmail = email.toLowerCase().trim();
+      const user = users.get(normalizedEmail);
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const user = users.get(normalizedEmail);
+      if (!user) {
+        return res.status(401).json({ error: 'Invalid email or password' });
+      }
 
-    if (!user) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
+      const passwordMatch = await bcrypt.compare(password, user.password);
+      if (!passwordMatch) {
+        return res.status(401).json({ error: 'Invalid email or password' });
+      }
 
-    const passwordMatch = await bcrypt.compare(password, user.password);
-    if (!passwordMatch) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
+      // Update login status
+      user.lastLoginAt = new Date();
+      user.loginCount = (user.loginCount || 0) + 1;
+      user.isOnline = true;
 
-    // Update login status
-    user.lastLoginAt = new Date();
-    user.loginCount = (user.loginCount || 0) + 1;
-    user.isOnline = true;
-
-    // Record in global login history
-    loginHistory.unshift({
-      userId: user.id,
-      name: user.name,
-      email: user.email,
-      farmName: user.farmName || '',
-      role: user.role || 'farmer',
-      loginTime: new Date(),
-      ip: req.ip || req.headers['x-forwarded-for'] || '127.0.0.1',
-      userAgent: req.headers['user-agent'] || 'Browser'
-    });
-
-    const token = generateToken(user.id, user.role || 'farmer');
-
-    res.json({
-      message: 'Login successful',
-      token,
-      user: {
-        id: user.id,
+      // Record in global login history
+      loginHistory.unshift({
+        userId: user.id,
         name: user.name,
         email: user.email,
-        farmName: user.farmName,
-        phone: user.phone,
-        role: user.role || 'farmer'
-      }
-    });
-  } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ error: 'Login failed' });
+        farmName: user.farmName || '',
+        role: user.role || 'farmer',
+        loginTime: new Date(),
+        ip: req.ip || '127.0.0.1',
+        userAgent: String(req.headers['user-agent'] || 'Browser').slice(0, 200)
+      });
+
+      const token = generateToken(user.id, user.role || 'farmer');
+
+      res.json({
+        message: 'Login successful',
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          farmName: user.farmName,
+          phone: user.phone,
+          role: user.role || 'farmer'
+        }
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ error: 'Login failed' });
+    }
   }
-});
+);
 
 // Verify Token
 router.get('/verify', authMiddleware, (req, res) => {
@@ -164,67 +190,76 @@ router.get('/verify', authMiddleware, (req, res) => {
 });
 
 // Forgot Password
-router.post('/forgot-password', async (req, res) => {
-  try {
-    const { email } = req.body;
+router.post(
+  '/forgot-password',
+  authRateLimiter,
+  [body('email').trim().isEmail().normalizeEmail().withMessage('Valid email is required')],
+  async (req, res) => {
+    try {
+      await seedDatabase();
+      const validationError = handleValidationErrors(req, res);
+      if (validationError) return;
 
-    if (!email) {
-      return res.status(400).json({ error: 'Email is required' });
+      const { email } = req.body;
+      const normalizedEmail = email.toLowerCase().trim();
+      const user = users.get(normalizedEmail);
+      if (!user) {
+        return res.json({ message: 'If this email exists, a reset link has been sent' });
+      }
+
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      resetTokens.set(resetToken, {
+        email: normalizedEmail,
+        expiresAt: Date.now() + 15 * 60 * 1000
+      });
+
+      res.json({ message: 'If this email exists, a reset link has been sent' });
+    } catch (error) {
+      console.error('Forgot password error:', error);
+      res.status(500).json({ error: 'Failed to process request' });
     }
-
-    const normalizedEmail = email.toLowerCase().trim();
-    const user = users.get(normalizedEmail);
-    if (!user) {
-      return res.json({ message: 'If this email exists, a reset link has been sent' });
-    }
-
-    const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    resetTokens.set(resetToken, {
-      email: normalizedEmail,
-      expiresAt: Date.now() + 15 * 60 * 1000
-    });
-
-    console.log(`Password reset token for ${normalizedEmail}: ${resetToken}`);
-    res.json({ message: 'If this email exists, a reset link has been sent' });
-  } catch (error) {
-    console.error('Forgot password error:', error);
-    res.status(500).json({ error: 'Failed to process request' });
   }
-});
+);
 
 // Reset Password
-router.post('/reset-password', async (req, res) => {
-  try {
-    const { token, newPassword } = req.body;
+router.post(
+  '/reset-password',
+  authRateLimiter,
+  [
+    body('token').trim().isLength({ min: 16 }).withMessage('Valid reset token is required'),
+    body('newPassword').isLength({ min: 6, max: 128 }).withMessage('New password must be at least 6 characters')
+  ],
+  async (req, res) => {
+    try {
+      const validationError = handleValidationErrors(req, res);
+      if (validationError) return;
 
-    if (!token || !newPassword) {
-      return res.status(400).json({ error: 'Token and new password are required' });
-    }
+      const { token, newPassword } = req.body;
+      const resetData = resetTokens.get(token);
+      if (!resetData) {
+        return res.status(400).json({ error: 'Invalid or expired reset token' });
+      }
 
-    const resetData = resetTokens.get(token);
-    if (!resetData) {
-      return res.status(400).json({ error: 'Invalid or expired reset token' });
-    }
+      if (resetData.expiresAt < Date.now()) {
+        resetTokens.delete(token);
+        return res.status(400).json({ error: 'Reset token has expired' });
+      }
 
-    if (resetData.expiresAt < Date.now()) {
+      const user = users.get(resetData.email);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      user.password = hashedPassword;
       resetTokens.delete(token);
-      return res.status(400).json({ error: 'Reset token has expired' });
+
+      res.json({ message: 'Password reset successfully' });
+    } catch (error) {
+      console.error('Reset password error:', error);
+      res.status(500).json({ error: 'Failed to reset password' });
     }
-
-    const user = users.get(resetData.email);
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-    user.password = hashedPassword;
-    resetTokens.delete(token);
-
-    res.json({ message: 'Password reset successfully' });
-  } catch (error) {
-    console.error('Reset password error:', error);
-    res.status(500).json({ error: 'Failed to reset password' });
   }
-});
+);
 
 module.exports = router;

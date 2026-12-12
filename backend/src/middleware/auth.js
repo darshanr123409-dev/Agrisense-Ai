@@ -1,5 +1,18 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+
+// Ephemeral fallback secret if JWT_SECRET env var is omitted in local dev/test
+const RUNTIME_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
+const getJwtSecret = () => {
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    console.warn('[SECURITY WARNING] JWT_SECRET is not set or too short in production; using ephemeral runtime secret.');
+  }
+  return RUNTIME_FALLBACK_SECRET;
+};
 
 // Mock user database (in production, use MongoDB)
 const users = new Map();
@@ -26,8 +39,8 @@ const globalScans = [];
 const seedDatabase = async () => {
   if (users.size > 0) return;
 
-  const defaultPassword = await bcrypt.hash('farmer123', 10);
-  const adminPassword = await bcrypt.hash('admin123', 10);
+  const defaultPassword = await bcrypt.hash(process.env.DEMO_FARMER_PASSWORD || 'farmer123', 10);
+  const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 10);
 
   // Admin user
   users.set('admin@agrisense.ai', {
@@ -328,21 +341,30 @@ seedDatabase().catch(err => console.error('Seed error:', err));
 const generateToken = (userId, role = 'farmer') => {
   return jwt.sign(
     { userId, role },
-    process.env.JWT_SECRET || 'agrisense-secure-secret-key-2026',
-    { expiresIn: '7d' }
+    getJwtSecret(),
+    { expiresIn: '7d', algorithm: 'HS256' }
   );
 };
 
 const verifyToken = (token) => {
   try {
-    return jwt.verify(token, process.env.JWT_SECRET || 'agrisense-secure-secret-key-2026');
+    return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
   } catch (error) {
     return null;
   }
 };
 
+const extractBearerToken = (authHeader) => {
+  if (!authHeader || typeof authHeader !== 'string') return null;
+  const parts = authHeader.split(' ');
+  if (parts.length !== 2 || parts[0] !== 'Bearer' || !parts[1].trim()) {
+    return null;
+  }
+  return parts[1].trim();
+};
+
 const authMiddleware = (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1];
+  const token = extractBearerToken(req.headers.authorization);
   
   if (!token) {
     return res.status(401).json({ error: 'No token provided' });
@@ -359,7 +381,7 @@ const authMiddleware = (req, res, next) => {
 };
 
 const adminMiddleware = (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1];
+  const token = extractBearerToken(req.headers.authorization);
   
   if (!token) {
     return res.status(401).json({ error: 'Admin authorization token required' });
@@ -380,6 +402,7 @@ module.exports = {
   verifyToken,
   authMiddleware,
   adminMiddleware,
+  seedDatabase,
   users,
   loginHistory,
   visitorStats,

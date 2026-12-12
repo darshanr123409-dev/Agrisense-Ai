@@ -3,32 +3,50 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
 const fs = require('fs');
+const { securityHeaders, apiRateLimiter } = require('./middleware/security');
 
 // Load environment variables
 dotenv.config();
 
 // Initialize Express app
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
-// Middleware
+// Security headers & global API rate limiting
+app.use(securityHeaders);
+app.use('/api', apiRateLimiter);
+
+// Strict CORS configuration
 app.use(cors({
   origin: (origin, callback) => {
     const allowedOrigins = [
       'http://localhost:3000',
       'http://localhost:5173',
+      'http://127.0.0.1:5173',
       process.env.FRONTEND_URL
     ].filter(Boolean);
-    
-    if (!origin || allowedOrigins.includes(origin) || (process.env.FRONTEND_URL && origin.includes('onrender.com'))) {
+
+    const isAllowedRenderOrigin =
+      process.env.NODE_ENV === 'production' &&
+      typeof origin === 'string' &&
+      /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin);
+
+    if (!origin || allowedOrigins.includes(origin) || isAllowedRenderOrigin) {
       callback(null, true);
     } else {
-      callback(null, true); // Allow dev & cloud origins
+      const err = new Error('Not allowed by CORS');
+      err.status = 403;
+      callback(err);
     }
   },
   credentials: true
 }));
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Scope larger JSON body limit exclusively to image analysis route
+app.use('/api/analysis', express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '256kb' }));
+app.use(express.urlencoded({ limit: '256kb', extended: true }));
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -66,10 +84,18 @@ app.use('/api/*', (req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal Server Error',
-    status: err.status || 500
+  if (process.env.NODE_ENV !== 'test') {
+    console.error(err.stack);
+  }
+  const status = err.status || 500;
+  const message =
+    process.env.NODE_ENV === 'production' && status >= 500
+      ? 'Internal Server Error'
+      : err.message || 'Internal Server Error';
+
+  res.status(status).json({
+    error: message,
+    status
   });
 });
 

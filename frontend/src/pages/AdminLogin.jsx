@@ -11,8 +11,8 @@ export default function AdminLogin() {
   const { setAdminAuth } = useAdminAuthStore();
   const t = useTranslation(language);
 
-  const [email, setEmail] = useState('admin@agrisense.ai');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

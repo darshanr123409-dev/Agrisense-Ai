@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (config.url && config.url.includes('/admin') && adminToken) {
     config.headers.Authorization = `Bearer ${adminToken}`;
-  } else if (token) {
+  } else if (token && token !== 'guest-token') {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -1838,7 +1838,7 @@ export const adminAPI = {
     try {
       return await api.post('/admin/login', { email, password });
     } catch (err) {
-      if (email.toLowerCase().trim() === 'admin@agrisense.ai' && password === 'admin123') {
+      if (import.meta.env.DEV && email.toLowerCase().trim() === 'admin@agrisense.ai' && password === 'admin123') {
         const adminData = {
           id: 'admin-001',
           name: 'AgriSense Super Admin',
@@ -1847,7 +1847,7 @@ export const adminAPI = {
           farmName: 'AgriSense Command Headquarters'
         };
         const token = 'admin-fallback-token-' + Date.now();
-        return { data: { token, admin: adminData, message: 'Admin authenticated' } };
+        return { data: { token, admin: adminData, message: 'Admin authenticated (dev offline fallback)' } };
       }
       throw err;
     }
