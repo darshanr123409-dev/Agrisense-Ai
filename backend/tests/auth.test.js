@@ -62,6 +62,8 @@ describe('Authentication & User Profile Routes', () => {
       body: { email: uniqueEmail, password: 'wrongPassword' }
     });
     expect(failRes.status).toBe(401);
+    expect(failRes.body.error).toBe('Invalid email or password');
+    expect(failRes.body.token).toBeUndefined();
 
     const okRes = await dispatch(app, {
       method: 'POST',
@@ -70,6 +72,14 @@ describe('Authentication & User Profile Routes', () => {
     });
     expect(okRes.status).toBe(200);
     expect(okRes.body.token).toBeTruthy();
+
+    const verifyRes = await dispatch(app, {
+      method: 'GET',
+      url: '/api/auth/verify',
+      headers: { Authorization: `Bearer ${okRes.body.token}` }
+    });
+    expect(verifyRes.status).toBe(200);
+    expect(verifyRes.body.valid).toBe(true);
   });
 
   test('verifies token and updates user profile without leaking password hash', async () => {

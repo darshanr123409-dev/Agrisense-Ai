@@ -1703,47 +1703,10 @@ const fallbackClientAnalyze = async (imageData, cropType, fieldName, sampleTag, 
 
 // Auth API
 export const authAPI = {
-  login: async (email, password) => {
-    try {
-      return await api.post('/auth/login', { email, password });
-    } catch (err) {
-      const mockUser = {
-        id: 'user-' + Date.now(),
-        name: email.split('@')[0] || 'Farmer',
-        email,
-        farmName: 'AgriSense Farm Plot',
-        phone: '+91 98450 12345'
-      };
-      return {
-        data: {
-          token: 'token-' + Date.now(),
-          user: mockUser,
-          message: 'Logged in successfully'
-        }
-      };
-    }
-  },
+  login: (email, password) => api.post('/auth/login', { email, password }),
 
-  signup: async (name, email, password, phone, farmName) => {
-    try {
-      return await api.post('/auth/signup', { name, email, password, phone, farmName });
-    } catch (err) {
-      const mockUser = {
-        id: 'user-' + Date.now(),
-        name,
-        email,
-        farmName: farmName || 'My Farm',
-        phone: phone || '+91 98450 12345'
-      };
-      return {
-        data: {
-          token: 'token-' + Date.now(),
-          user: mockUser,
-          message: 'Account created successfully'
-        }
-      };
-    }
-  },
+  signup: (name, email, password, phone, farmName) =>
+    api.post('/auth/signup', { name, email, password, phone, farmName }),
 
   verify: () => api.get('/auth/verify'),
   forgotPassword: (email) => api.post('/auth/forgot-password', { email }),
@@ -1834,24 +1797,7 @@ export const userAPI = {
 
 // Admin API with full backend integration & resilient client-side analytics fallback
 export const adminAPI = {
-  login: async (email, password) => {
-    try {
-      return await api.post('/admin/login', { email, password });
-    } catch (err) {
-      if (import.meta.env.DEV && email.toLowerCase().trim() === 'admin@agrisense.ai' && password === 'admin123') {
-        const adminData = {
-          id: 'admin-001',
-          name: 'AgriSense Super Admin',
-          email: 'admin@agrisense.ai',
-          role: 'admin',
-          farmName: 'AgriSense Command Headquarters'
-        };
-        const token = 'admin-fallback-token-' + Date.now();
-        return { data: { token, admin: adminData, message: 'Admin authenticated (dev offline fallback)' } };
-      }
-      throw err;
-    }
-  },
+  login: (email, password) => api.post('/admin/login', { email, password }),
 
   getStats: async () => {
     try {

@@ -1,5 +1,11 @@
 import { create } from 'zustand';
 
+const storedAdminToken = localStorage.getItem('adminToken');
+if (storedAdminToken?.startsWith('admin-fallback-token-')) {
+  localStorage.removeItem('adminToken');
+  localStorage.removeItem('adminUser');
+}
+
 const safeJsonParse = (key, fallback) => {
   try {
     const val = localStorage.getItem(key);
@@ -12,9 +18,9 @@ const safeJsonParse = (key, fallback) => {
 };
 
 export const useAdminAuthStore = create((set) => ({
-  adminToken: localStorage.getItem('adminToken') || null,
+  adminToken: storedAdminToken?.startsWith('admin-fallback-token-') ? null : storedAdminToken || null,
   adminUser: safeJsonParse('adminUser', null),
-  isAdminAuthenticated: !!localStorage.getItem('adminToken'),
+  isAdminAuthenticated: !!storedAdminToken && !storedAdminToken.startsWith('admin-fallback-token-'),
   activeAdminTab: 'overview', // 'overview', 'vegetables', 'users', 'scans', 'logins'
 
   setAdminAuth: (token, adminUser) => {

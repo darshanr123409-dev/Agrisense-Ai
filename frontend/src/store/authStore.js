@@ -1,5 +1,11 @@
 import { create } from 'zustand';
 
+const storedToken = localStorage.getItem('token');
+if (storedToken?.startsWith('token-')) {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+}
+
 const safeJsonParse = (key, fallback) => {
   try {
     const val = localStorage.getItem(key);
@@ -12,9 +18,9 @@ const safeJsonParse = (key, fallback) => {
 };
 
 export const useAuthStore = create((set, get) => ({
-  token: localStorage.getItem('token') || null,
+  token: storedToken?.startsWith('token-') ? null : storedToken || null,
   user: safeJsonParse('user', null),
-  isAuthenticated: !!localStorage.getItem('token') || localStorage.getItem('guestMode') === 'true',
+  isAuthenticated: (!!storedToken && !storedToken.startsWith('token-')) || localStorage.getItem('guestMode') === 'true',
   isGuest: localStorage.getItem('guestMode') === 'true',
   language: localStorage.getItem('language') || 'en',
   cart: safeJsonParse('agrisense_cart', []),
